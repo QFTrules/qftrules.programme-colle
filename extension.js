@@ -825,6 +825,94 @@ function activate(context) {
 		vscode.commands.executeCommand('vscode.open', vscode.Uri.file(soluce), { viewColumn: vscode.ViewColumn.Two });
 	});
 
+	let flash_build_student = vscode.commands.registerCommand('flash.build_student', async function () {
+		const editor = vscode.window.activeTextEditor;
+		if (!editor) {
+			vscode.window.showErrorMessage('Compiler version étudiant : aucun fichier actif.');
+			return;
+		}
+
+		const latex = editor.document.fileName;
+		if (!latex.toLowerCase().endsWith('.tex')) {
+			vscode.window.showErrorMessage('Compiler version étudiant : ouvrez un fichier .tex.');
+			return;
+		}
+
+		await editor.document.save();
+
+		const directory = path.dirname(latex);
+		const basename = path.basename(latex, '.tex');
+		const script = '/home/eb/Dropbox/.latex/Commands/build-student-bis.sh';
+
+		await vscode.window.withProgress({
+			location: vscode.ProgressLocation.Notification,
+			title: 'Compilation de la version étudiant',
+			cancellable: false
+		}, () => new Promise((resolve) => {
+			child_process.execFile('/bin/bash', [script, directory, basename], { cwd: directory, timeout: 600000 }, async (error, stdout, stderr) => {
+				const output = [stdout, stderr].filter(Boolean).join('\n').trim();
+				if (output) {
+					outputChannel.appendLine(output);
+				}
+
+				if (error) {
+					outputChannel.show(true);
+					vscode.window.showErrorMessage(`Compilation étudiant échouée : ${stderr || error.message}`);
+					resolve();
+					return;
+				}
+
+				const studentPdf = latex.replace(/\.tex$/, '_student.pdf');
+				const studentTex = latex.replace(/\.tex$/, '_student.tex');
+				const studentDocument = await vscode.workspace.openTextDocument(studentTex);
+				await vscode.window.showTextDocument(studentDocument);
+				await vscode.commands.executeCommand('latex-workshop.build');
+
+				if (!fs.existsSync(studentPdf)) {
+					vscode.window.showErrorMessage(`Compilation étudiant : PDF absent (${studentPdf}).`);
+					resolve();
+					return;
+				}
+
+				const temporaryPdf = `${studentPdf}.compressed.tmp`;
+				child_process.execFile('gs', [
+					'-sDEVICE=pdfwrite',
+					'-dCompatibilityLevel=1.7',
+					'-dPDFSETTINGS=/ebook',
+					'-dNOPAUSE',
+					'-dQUIET',
+					'-dBATCH',
+					`-sOutputFile=${temporaryPdf}`,
+					studentPdf
+				], { timeout: 600000 }, (compressionError, compressionStdout, compressionStderr) => {
+					if (compressionError) {
+						outputChannel.appendLine(compressionStdout || '');
+						outputChannel.appendLine(compressionStderr || '');
+						outputChannel.show(true);
+						vscode.window.showErrorMessage(`Compression étudiant échouée : ${compressionStderr || compressionError.message}`);
+						resolve();
+						return;
+					}
+
+					fs.renameSync(temporaryPdf, studentPdf);
+					for (const suffix of [
+						'.tex', '.aux', '.log', '.out', '.gz', '.toc', '.synctex.gz',
+						'.maf', '.mtc', '.mtc0', '.mtc1', '.bcf', '.run.xml'
+					]) {
+						const auxiliary = studentTex.replace(/\.tex$/, suffix);
+						if (fs.existsSync(auxiliary)) {
+							fs.unlinkSync(auxiliary);
+						}
+					}
+
+					vscode.window.showInformationMessage(`Version étudiant créée : ${path.basename(studentPdf)}`);
+					vscode.commands.executeCommand('vscode.open', vscode.Uri.file(studentPdf), { viewColumn: vscode.ViewColumn.Two });
+					resolve();
+				});
+			});
+		}));
+	});
+
 	// command to build soluce for latex file
 	let flash_soluce = vscode.commands.registerCommand('flash.soluce', function () {
 		// get the active text editor
@@ -1009,6 +1097,7 @@ function activate(context) {
 	context.subscriptions.push(suggestions_refresh);
 	context.subscriptions.push(compile_bilan_DS);
 	context.subscriptions.push(flash_soluce);
+	context.subscriptions.push(flash_build_student);
 	// context.subscriptions.push(flash_amc);
 	context.subscriptions.push(flash_fiche_colle);
 	context.subscriptions.push(flash_view_soluce);

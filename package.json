@@ -301,6 +301,11 @@
 				}
 			},
 			{
+				"command": "flash.build_student",
+				"title": "Compiler version étudiant",
+				"icon": "$(book)"
+			},
+			{
 				"command": "flash.compile_bilan_DS",
 				"title": "Compiler bilan",
 				"icon": "$(debug-stackframe-active)"
@@ -345,6 +350,11 @@
 				},
 				{
 					"command": "flash.view_soluce",
+					"group": "navigation@0",
+					"when": "resourceExtname == .tex"
+				},
+				{
+					"command": "flash.build_student",
 					"group": "navigation@0",
 					"when": "resourceExtname == .tex"
 				},

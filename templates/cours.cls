@@ -441,6 +441,162 @@
 \RequirePackage{tikz} %% load tikz without tikz
 \usetikzlibrary{angles, quotes}
 \usetikzlibrary{backgrounds,calc,shadows,positioning,fit}
+
+\ExplSyntaxOn
+\seq_new:N \g_qftrules_frise_seq
+\bool_new:N \g_qftrules_frise_defined_bool
+\int_new:N \l_qftrules_frise_total_int
+\dim_new:N \l_qftrules_frise_width_dim
+\dim_new:N \l_qftrules_frise_card_dim
+\fp_new:N \l_qftrules_frise_position_fp
+
+\NewDocumentCommand{\frise}{ m }{
+  \group_begin:
+    \seq_clear:N \l_tmpa_seq
+    #1
+    \seq_gset_eq:NN \g_qftrules_frise_seq \l_tmpa_seq
+    \int_compare:nNnTF { \seq_count:N \l_tmpa_seq } > { 0 }
+      { \bool_gset_true:N \g_qftrules_frise_defined_bool }
+      { \bool_gset_false:N \g_qftrules_frise_defined_bool }
+  \group_end:
+}
+
+\NewDocumentCommand{\evenement}{ O{} m m m }{
+  \seq_put_right:Nn \l_tmpa_seq {{#1}{#2}{#3}{#4}}
+}
+
+\cs_new_protected:Npn \qftrules_frise_card:nnn #1#2#3 {
+  \tl_if_blank:nTF { #1 }
+    {
+      {\frisename #2}\\[1pt]
+      {\frisedescription #3}
+    }
+    {
+      \begin{tabular}{@{}c@{\hspace{2pt}}l@{}}
+        \begin{tikzpicture}[baseline=(portrait.base)]
+          \clip (0,0) circle[radius=.42cm];
+          \node[inner~sep=0pt] (portrait) at (0,-.04cm)
+            {\includegraphics[width=.88cm]{#1}};
+        \end{tikzpicture}
+        &
+        \begin{minipage}[c]{\dim_eval:n {
+          \l_qftrules_frise_card_dim - 1.05cm
+        }}
+          \centering
+          {\frisename #2}\\[1pt]
+          {\frisedescription #3}
+        \end{minipage}
+      \end{tabular}
+    }
+}
+
+\cs_new_protected:Npn \qftrules_frise_event:nnnnn #1#2#3#4#5 {
+  \fp_set:Nn \l_qftrules_frise_position_fp
+    { (#1 - 0.5) / \int_use:N \l_qftrules_frise_total_int }
+  \draw[
+    structurecolor!55,
+    line~width=.55pt,
+    solid
+  ]
+    (\fp_use:N \l_qftrules_frise_position_fp,0)
+    --
+    (\fp_use:N \l_qftrules_frise_position_fp,
+      \int_if_odd:nTF { #1 } {0.15} {-0.15});
+  \int_if_odd:nTF { #1 }
+    {
+      \node[
+        frise~event,
+        anchor=south
+      ]
+        at~(\fp_use:N \l_qftrules_frise_position_fp,0.15)
+        { \qftrules_frise_card:nnn {#2}{#4}{#5} };
+      \node[
+        frise~date,
+        anchor=south
+      ]
+        at~(\fp_use:N \l_qftrules_frise_position_fp,1.02)
+        {\strut #3};
+    }
+    {
+      \node[
+        frise~event,
+        anchor=north
+      ]
+        at~(\fp_use:N \l_qftrules_frise_position_fp,-0.15)
+        { \qftrules_frise_card:nnn {#2}{#4}{#5} };
+      \node[
+        frise~date,
+        anchor=north
+      ]
+        at~(\fp_use:N \l_qftrules_frise_position_fp,-1.02)
+        {\strut #3};
+    }
+  \draw[structurecolor!20,line~width=3pt]
+    (\fp_use:N \l_qftrules_frise_position_fp,0) circle[radius=2.7pt];
+  \fill[structurecolor]
+    (\fp_use:N \l_qftrules_frise_position_fp,0) circle[radius=1.8pt];
+  \draw[structurecolor!55,line~width=.45pt]
+    (\fp_use:N \l_qftrules_frise_position_fp,0)
+    --
+    (\fp_use:N \l_qftrules_frise_position_fp,
+      \int_if_odd:nTF { #1 } {0.94} {-0.94});
+}
+
+\NewDocumentCommand{\printfrise}{}{
+  \bool_if:NT \g_qftrules_frise_defined_bool
+    {
+      \int_set:Nn \l_qftrules_frise_total_int
+        { \seq_count:N \g_qftrules_frise_seq }
+      \int_compare:nNnT { \l_qftrules_frise_total_int } > { 0 }
+        {
+          \dim_set:Nn \l_qftrules_frise_width_dim {0.98\linewidth}
+          \dim_set:Nn \l_qftrules_frise_card_dim
+            { \dim_eval:n {
+              \l_qftrules_frise_width_dim /
+              \l_qftrules_frise_total_int - 0.35cm
+            } }
+          \par
+          \begin{center}
+            \begin{tikzpicture}[
+              x=\dim_use:N \l_qftrules_frise_width_dim,
+              y=.72cm,
+              frise~date/.style={
+                rounded~corners=2.7pt,
+                fill=structurecolor,
+                draw=white,
+                line~width=1pt,
+                text=white,
+                font=\small\bfseries,
+                inner~xsep=5pt,
+                inner~ysep=2pt
+              },
+              frise~event/.style={
+                rounded~corners=2.2pt,
+                draw=structurecolor!38,
+                fill=structurecolor!7!white,
+                line~width=.5pt,
+                drop~shadow={opacity=.10,shadow~xshift=.45pt,shadow~yshift=-.45pt},
+                inner~xsep=3pt,
+                inner~ysep=2pt,
+                text~width=\dim_use:N \l_qftrules_frise_card_dim,
+                align=center
+              }
+            ]
+              \draw[structurecolor!65,line~width=.8pt] (0,0) -- (1,0);
+              \fill[structurecolor] (0,0) circle[radius=1.7pt];
+              \fill[structurecolor] (1,0) circle[radius=1.7pt];
+              \seq_map_indexed_inline:Nn \g_qftrules_frise_seq
+                { \qftrules_frise_event:nnnnn {##1} ##2 }
+            \end{tikzpicture}
+          \end{center}
+        }
+    }
+}
+\ExplSyntaxOff
+
+\newcommand{\frisename}{\scriptsize\bfseries\scshape\color{structurecolor!72!black}}
+\newcommand{\frisedescription}{\tiny\itshape\color{darkgray}}
+
 \newcommand*\circled[1]{\tikz[baseline=(char.base)]{
             \node[shape=circle,draw,inner sep=1pt] (char) {#1};}}
 %  https://tex.stackexchange.com/questions/7032/good-way-to-make-textcircled-numbers
@@ -993,6 +1149,7 @@
   \setstretch{1}
   \begin{center}
   \begin{minipage}{0.8\textwidth}
+  \printfrise
   \ifthenelse{\equal{#1}{\string ***}}{\PrintProgramme\vspace{-2cm}}{}%{#1}
     \setcounter{tocdepth}{-2}
     \renewcommand{\contentsname}{}

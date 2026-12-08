@@ -471,9 +471,10 @@ $\star$\ifnum#3=3\fi\fi\fi}
 }
 \makeatother
 
-\newenvironment{doc}[1]
+\newenvironment{doc}[2][1]
 {\renewcommand{\ExerciseName}{\large Document}
-\begin{Exercise}[title=#1]
+\setcounter{Exercise}{#1-1}
+\begin{Exercise}[title=#2]
 \vspace{-0.5cm}
 \begin{quest}
 }{\end{quest}

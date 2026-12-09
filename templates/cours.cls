@@ -873,10 +873,11 @@
 \setcounter{exer}{0}
 \renewcommand{\theexer}{\thechapter.\arabic{exer}}
 \newenvironment{exercise}[1][]{
+  \Needspace{4\baselineskip}%
   \refstepcounter{exer}
   \par\noindent\makebox[-3pt][r]{
     \scriptsize\color{red!90}\HandPencilLeft\quad}
-    \textbf{\color{main}{\exercisename} \theexer #1 }\rmfamily}{
+    \textbf{\color{main}{\exercisename} \theexer #1 }\rmfamily\par\nopagebreak[4]}{
     \par\ignorespacesafterend}
 
 %% Problem with counter
@@ -884,27 +885,30 @@
 \setcounter{prob}{0}
 \renewcommand{\theprob}{\thechapter.\arabic{prob}}
 \newenvironment{problem}[1][]{
+  \Needspace{4\baselineskip}%
   \refstepcounter{prob}
-  \par\noindent\textbf{\color{main}{\problemname} \theprob #1 }\rmfamily}{
+  \par\noindent\textbf{\color{main}{\problemname} \theprob #1 }\rmfamily\par\nopagebreak[4]}{
   \par\ignorespacesafterend}
 
 \newenvironment{note}{
+  \Needspace{4\baselineskip}%
   \par\noindent\makebox[-3pt][r]{
     \scriptsize\color{red!90}\textdbend\quad}
-    \textbf{\color{second}\notename} \citshape}{\par}
+    \textbf{\color{second}\notename} \citshape\par\nopagebreak[4]}{\par}
 
 \newenvironment{proof}{
+  \Needspace{4\baselineskip}%
   \par\noindent\textbf{\color{second}\proofname\;}
-  \color{black!90}\cfs}{
+  \color{black!90}\cfs\par\nopagebreak[4]}{
   % \hfill$\Box$\quad
   \par}
 
-\newenvironment{solution}{\par\noindent\textbf{\color{main}\solutionname} \citshape}{\par}
-\newenvironment{remark}{\noindent\textbf{\color{second}\remarkname}}{\par}
-\newenvironment{assumption}{\par\noindent\textbf{\color{third}\assumptionname} \citshape}{\par}
-\newenvironment{conclusion}{\par\noindent\textbf{\color{third}\conclusionname} \citshape}{\par}
-\newenvironment{property}{\par\noindent\textbf{\color{third}\propertyname} \citshape}{\par}
-\newenvironment{custom}[1]{\par\noindent\textbf{\color{third} #1} \citshape}{\par}
+\newenvironment{solution}{\Needspace{4\baselineskip}\par\noindent\textbf{\color{main}\solutionname} \citshape\par\nopagebreak[4]}{\par}
+\newenvironment{remark}{\Needspace{4\baselineskip}\par\noindent\textbf{\color{second}\remarkname}\par\nopagebreak[4]}{\par}
+\newenvironment{assumption}{\Needspace{4\baselineskip}\par\noindent\textbf{\color{third}\assumptionname} \citshape\par\nopagebreak[4]}{\par}
+\newenvironment{conclusion}{\Needspace{4\baselineskip}\par\noindent\textbf{\color{third}\conclusionname} \citshape\par\nopagebreak[4]}{\par}
+\newenvironment{property}{\Needspace{4\baselineskip}\par\noindent\textbf{\color{third}\propertyname} \citshape\par\nopagebreak[4]}{\par}
+\newenvironment{custom}[1]{\Needspace{4\baselineskip}\par\noindent\textbf{\color{third} #1} \citshape\par\nopagebreak[4]}{\par}
 
 \RequirePackage{multicol}
 \tcbset{
@@ -1339,7 +1343,8 @@ format=custom}
 \newenvironment{rappel}[1]
 {
 %\vspace{-0.5em}
-\begin{siderulerappel}{\textsc{#1}}\\
+\Needspace{4\baselineskip}%
+\begin{siderulerappel}{\textsc{#1}}\nopagebreak\\*
  \small}
 {\end{siderulerappel}
 \normalsize}
@@ -1657,6 +1662,7 @@ format=custom}
 \newcounter{experience}
 \setcounter{experience}{0}
 \NewDocumentEnvironment{experience}{ o m }{%
+\Needspace{5\baselineskip}%
 \medskip%
 \stepcounter{experience}%
 {\color{coolblack}%
@@ -1664,7 +1670,7 @@ format=custom}
 \dotfill
 % \hrulefill%
 }%
-
+\par\nopagebreak[4]%
 }%
 \setcounter{quest}{0}%
 }%
@@ -1701,6 +1707,7 @@ format=custom}
 \newcounter{exemple}
 \setcounter{exemple}{0}
 \NewDocumentEnvironment{exemple}{ m }{%
+\Needspace{5\baselineskip}%
 \medskip%
 \stepcounter{exemple}%
 {\color{coolblack}%
@@ -1708,7 +1715,7 @@ format=custom}
 \dotfill
 % \hrulefill%
 }%
-
+\par\nopagebreak[4]%
 }%
 \setcounter{quest}{0}%
 }%

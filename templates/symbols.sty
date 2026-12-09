@@ -667,6 +667,7 @@ R_{\rm th, #1}%
 \newenvironment{warning}{%
 
 % \begin{minipage}{\columnwidth}
+\Needspace{4\baselineskip}%
 \noindent\iconBomb~~\textbf{\textcolor{iconcolor}{Attention}}%
 \begin{answer}%
 % \begin{awesomeblock}[JoliRouge]{1pt}{\iconProof}{JoliRouge}%
@@ -689,7 +690,8 @@ R_{\rm th, #1}%
 
 % \newcommand{proof}[1]{%
 \newenvironment{preuve}{%
-\iconProof~~\textbf{\textcolor{iconcolor}{Preuve}}\medskip
+\Needspace{4\baselineskip}%
+\iconProof~~\textbf{\textcolor{iconcolor}{Preuve}}\par\nopagebreak[4]\medskip
 \begin{answer}%
 % \begin{awesomeblock}[JoliRouge]{1pt}{\iconProof}{JoliRouge}%
 }{%
@@ -706,6 +708,7 @@ R_{\rm th, #1}%
 \newenvironment{remarque}{%
 
 % \begin{minipage}{\columnwidth}
+\Needspace{4\baselineskip}%
 \noindent\iconRemarque~~\textbf{\textcolor{iconcolor}{Remarque}}%
 \begin{answer}%
 % \begin{awesomeblock}[JoliRouge]{1pt}{\iconProof}{JoliRouge}%
@@ -722,6 +725,7 @@ R_{\rm th, #1}%
 \newenvironment{answer}{%
 
 % \setminted[python]{fontsize=\footnotesize,linenos=true,frame=none}
+\par\nopagebreak[4]%
 \vspace{0.1cm}%
 \begin{adjustwidth}{1cm}{}%
   \begin{siderule}%
@@ -771,6 +775,7 @@ R_{\rm th, #1}%
 }
 
 \NewDocumentEnvironment{objectifs}{ O{Objectifs} }{%
+  \Needspace{4\baselineskip}%
   \noindent\iconObjectifs~~\textbf{\textcolor{iconcolor}{#1}}%
   \begin{answer}%
   \begin{liste}[leftmargin=0.45cm]%
@@ -785,6 +790,7 @@ R_{\rm th, #1}%
 } 
 
 \NewDocumentEnvironment{prerequisite}{ O{Prérequis} }{%
+  \Needspace{4\baselineskip}%
   \noindent\iconprerequisite~~\textbf{\textcolor{iconcolor}{#1}}%
   \begin{answer}%
   \begin{liste}[leftmargin=0.45cm]%
@@ -800,6 +806,7 @@ R_{\rm th, #1}%
 
 \NewDocumentEnvironment{soluce}{ O{Solution} }{%
 
+\Needspace{5\baselineskip}%
 \begin{minipage}{\linewidth}%
 \noindent\iconSoluce~~\textbf{\textcolor{iconcolor}{#1}}%
 \begin{answer}%
@@ -815,6 +822,7 @@ R_{\rm th, #1}%
 
 \NewDocumentEnvironment{demo}{ O{} }{%
 
+\Needspace{4\baselineskip}%
 \noindent\iconDemo~~\textbf{\textcolor{iconcolor}{Démonstration #1}}%
 \begin{answer}%
 }{%

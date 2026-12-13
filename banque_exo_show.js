@@ -60,7 +60,15 @@ function generateTreeItems() {
 	const startTime = Date.now();
 	BanqueExoShow.log(`[START] generateTreeItems`);
 	// list of themes
-	const texPath = vscode.workspace.getConfiguration('mathpix-pdf').get('texPath');
+	let texPath = vscode.workspace.getConfiguration('mathpix-pdf').get('texPath');
+	const privateTexPath = '/home/eb/CPGE/Exercices/Recueil/';
+	if (!texPath || !fs.existsSync(texPath) || texPath === '/home/eb/qftrules.github.io/assets/CPGE/Exercices/Recueil/') {
+		texPath = privateTexPath;
+	}
+	if (!fs.existsSync(texPath)) {
+		BanqueExoShow.log(`[ERROR] Banque d'exercices path missing: ${texPath}`);
+		return [];
+	}
 	// list all folders in the recueil directory
 	var themes_list = fs.readdirSync(texPath).filter(file => fs.statSync(path.join(texPath, file)).isDirectory());
 	// list all folders in the recueil directory and remove the ones excluded

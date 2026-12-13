@@ -183,7 +183,10 @@ function activate(context) {
 	const explorerCommand = vscode.workspace.getConfiguration('banque-exercices').get('explorerCommand');
 	const cpgePath = vscode.workspace.getConfiguration('programme-colle').get('cpgePath');
 	const mdPath = vscode.workspace.getConfiguration('programme-colle').get('mdPath');
-	const texPath = vscode.workspace.getConfiguration('mathpix-pdf').get('texPath');
+	let texPath = vscode.workspace.getConfiguration('mathpix-pdf').get('texPath');
+	if (!texPath || texPath === '/home/eb/qftrules.github.io/assets/CPGE/Exercices/Recueil/' || !fs.existsSync(texPath)) {
+		texPath = '/home/eb/CPGE/Exercices/Recueil/';
+	}
 	// const mathpixCommand = vscode.workspace.getConfiguration('mathpix-pdf').get('mpxCommand');
 	// const texPath = vscode.workspace.getConfiguration('mathpix-pdf').get('texPath');
 	// const texArchives = vscode.workspace.getConfiguration('mathpix-pdf').get('texArchives');

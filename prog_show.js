@@ -3,12 +3,38 @@
 // Import the module and reference it with the alias vscode in your code below
 var vscode = require('vscode');
 var child_process = require('child_process');
+const fs = require('fs');
 const path = require('path');
 const TreeItem = require('./treeItem');
 const cpgePath = vscode.workspace.getConfiguration('programme-colle').get('cpgePath');
 const collePath = vscode.workspace.getConfiguration('programme-colle').get('collePath');
 const mdPath = vscode.workspace.getConfiguration('programme-colle').get('mdPath');
 // Object.defineProperty(exports, "__esModule", { value: true });
+
+function findLatestFile(directory, suffix) {
+	if (!fs.existsSync(directory)) {
+		return undefined;
+	}
+
+	const candidates = fs.readdirSync(directory, { withFileTypes: true })
+		.filter(entry => entry.isFile() && entry.name.endsWith(suffix))
+		.map(entry => {
+			const filePath = path.join(directory, entry.name);
+			let mtimeMs = 0;
+			try {
+				mtimeMs = fs.statSync(filePath).mtimeMs;
+			} catch (error) {
+				mtimeMs = 0;
+			}
+			return { filePath, name: entry.name, mtimeMs };
+		})
+		.sort((a, b) => {
+			const nameOrder = b.name.localeCompare(a.name);
+			return nameOrder !== 0 ? nameOrder : b.mtimeMs - a.mtimeMs;
+		});
+
+	return candidates[0]?.filePath;
+}
 
 // define the data providers for the programme de colle panel
 class ProgShow {
@@ -50,13 +76,13 @@ class ProgShow {
 			);
 		});
 
-		const programme_colle_pdf = child_process.execSync('find ' + collePath + ' -maxdepth 1 -type f -name "*_PC_Phy_colle.pdf"').toString().split('\n')[0];
+		const programme_colle_pdf = findLatestFile(collePath, '_PC_Phy_colle.pdf');
 		if (programme_colle_pdf) {
 			const programme_colle_pdf_basename = path.basename(programme_colle_pdf);
 			data.push(new TreeItem(programme_colle_pdf_basename, undefined, programme_colle_pdf, 'pdf', undefined));
 		}
 
-		const programme_colle_md = child_process.execSync('find ' + mdPath + ' -maxdepth 1 -type f -name "*_PC_Phy_colle.md"').toString().split('\n')[0];
+		const programme_colle_md = findLatestFile(mdPath, '_PC_Phy_colle.md');
 		if (programme_colle_md) {
 			const programme_colle_md_basename = path.basename(programme_colle_md);
 			data.push(new TreeItem(programme_colle_md_basename, undefined, programme_colle_md, 'md', undefined));

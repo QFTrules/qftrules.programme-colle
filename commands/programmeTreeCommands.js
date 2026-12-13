@@ -40,7 +40,7 @@ function findTexFiles(dir, testFn) {
 }
 
 // JS equivalent of build_programme_colle.sh
-function buildProgrammeColle({ collePath, styPath, pythonCommand, cpgePath, mdPath, extensionPath }) {
+function buildProgrammeColle({ collePath, publicCollePath, styPath, pythonCommand, cpgePath, mdPath, extensionPath }) {
 	const tmpdir = path.join(extensionPath, 'tmp');
 	fs.mkdirSync(tmpdir, { recursive: true });
 	const progColleBase = 'ProgrammeColle';
@@ -241,10 +241,23 @@ function buildProgrammeColle({ collePath, styPath, pythonCommand, cpgePath, mdPa
 
 	// Write MD file for GitHub Pages
 	const mdSuffix = '_PC_Phy_colle.md';
-	// Convert the absolute filesystem collePath to a site-relative /assets/... URL
-	const collePathNormalized = collePath.replace(/\\/g, '/');
-	const assetsIndex = collePathNormalized.indexOf('/assets/');
-	const collePathFwd = (assetsIndex !== -1 ? collePathNormalized.slice(assetsIndex) : collePathNormalized).replace(/\/?$/, '/');
+	const collePathFwd = '/assets/CPGE/Exercices/Colles/PC/Programme/';
+	if (publicCollePath) {
+		fs.mkdirSync(publicCollePath, { recursive: true });
+		const publicNames = [
+			Filedate + pdfSuffix,
+			Filedate + txxSuffix,
+			finalTexFile,
+			Filedate + '_PC_Phy_colle_ini.tex',
+			'ProgrammeColle.toc',
+		];
+		for (const name of publicNames) {
+			const source = path.join(collePath, name);
+			if (fs.existsSync(source)) {
+				fs.copyFileSync(source, path.join(publicCollePath, name));
+			}
+		}
+	}
 	fs.writeFileSync(path.join(mdPath, Filedate + mdSuffix), [
 		'---',
 		'layout: document',
@@ -268,6 +281,7 @@ function registerProgrammeTreeCommands(context, options) {
 	const {
 		programmeBalise,
 		collePath,
+		publicCollePath,
 		styPath,
 		pythonCommand,
 		cpgePath,
@@ -308,6 +322,7 @@ function registerProgrammeTreeCommands(context, options) {
 		try {
 			const programmeColleFile = buildProgrammeColle({
 				collePath,
+				publicCollePath,
 				styPath,
 				pythonCommand,
 				cpgePath,

@@ -175,6 +175,7 @@ function activate(context) {
 	
 	// get the user setting variables
 	const collePath = vscode.workspace.getConfiguration('programme-colle').get('collePath');
+	const publicCollePath = vscode.workspace.getConfiguration('programme-colle').get('publicCollePath');
 	const styPath = vscode.workspace.getConfiguration('programme-colle').get('styPath');
 	const pythonCommand = vscode.workspace.getConfiguration('programme-colle').get('pythonCommand');
 	const programmeBalise = vscode.workspace.getConfiguration('programme-colle').get('programmeBalise');
@@ -286,7 +287,7 @@ function activate(context) {
 		// get the file path
 		const filePath = editor.document.fileName;
 		// apply compile-md.py to the file path to create the md file
-		const mdname = child_process.execSync(pythonCommand + ` /home/eb/qftrules.github.io/compile-md.py ` + filePath).toString().trim();
+		const mdname = child_process.execSync(pythonCommand + ` /home/eb/CPGE/compile-md.py ` + filePath).toString().trim();
 		vscode.window.showInformationMessage('Markdown généré : ' + mdname);
 		// open the md file in vscode
 		vscode.commands.executeCommand('vscode.open', vscode.Uri.file(mdname), { viewColumn: vscode.ViewColumn.Two });
@@ -354,6 +355,7 @@ function activate(context) {
 	registerProgrammeTreeCommands(context, {
 		programmeBalise,
 		collePath,
+		publicCollePath,
 		styPath,
 		pythonCommand,
 		cpgePath,

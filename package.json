@@ -470,8 +470,13 @@
 				},
 				"programme-colle.collePath": {
 					"type": "string",
-					"default": "/home/eb/qftrules.github.io/assets/CPGE/Exercices/Colles/PC/",
+					"default": "/home/eb/CPGE/Exercices/Colles/PC/",
 					"description": "Définit le chemin d'accès vers le dossier de colles."
+				},
+				"programme-colle.publicCollePath": {
+					"type": "string",
+					"default": "/home/eb/qftrules.github.io/assets/CPGE/Exercices/Colles/PC/Programme/",
+					"description": "Définit le miroir public des fichiers de programme de colle."
 				},
 				"programme-colle.styPath": {
 					"type": "string",
@@ -500,7 +505,7 @@
 				},
 				"programme-colle.cpgePath": {
 					"type": "string",
-					"default": "/home/eb/qftrules.github.io/assets/CPGE/",
+					"default": "/home/eb/CPGE/",
 					"description": "Définit le chemin d'accès vers le dossier contenant les fichiers latex des cours, TD, DM, DS, TP, etc. de la CPGE. Ce chemin est utilisé pour compiler le programme de colle."
 				},
 				"banque-exercices.explorerCommand": {
@@ -518,7 +523,7 @@
 				},
 				"mathpix-pdf.texPath": {
 					"type": "string",
-					"default": "/home/eb/qftrules.github.io/assets/CPGE/Exercices/Recueil/",
+					"default": "/home/eb/CPGE/Exercices/Recueil/",
 					"description": "Définit la liste des chemins d'accès vers le fichiers tex qui contiennent les exercices."
 				},
 				"mathpix-pdf.mpxCommand": {

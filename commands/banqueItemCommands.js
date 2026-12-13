@@ -221,11 +221,16 @@ function registerBanqueItemCommands(context, options) {
 		const exercice_name = 'Exercice';
 		const exercice = extensionPath + `/tmp/${exercice_name}`;
 		await insertLatexMagic(editor, exercice);
+		const exerciceFormat = `${exercice}.fmt`;
+		if (fs.existsSync(exerciceFormat)) {
+			fs.unlinkSync(exerciceFormat);
+		}
 		// create the exercise latex file
-		const template = `%&Exercice\n%\\input{${styPath}TDappli.sty}\n%\\Soluce\n% \\endofdump\n\\begin{document}\n\\Source{${SourceFile}}\n\\Ex{${exo}}\n\\end{document}`;
+		const tdappliPath = path.join(styPath, 'TDappli.sty').replace(/\\/g, '/');
+		const template = `\\input{${tdappliPath}}\n\\Soluce\n\\begin{document}\n\\Source{${SourceFile}}\n\\Ex{${exo}}\n\\end{document}`;
 		fs.writeFileSync(exercice + '.tex', template);
 		// compile and open the exercise
-		vscode.commands.executeCommand('latex-workshop.build', { rootFile: FilePath, recipe: 'pdflatex' }).then(() => {
+		vscode.commands.executeCommand('latex-workshop.build', { rootFile: `${exercice}.tex`, recipe: 'pdflatex' }).then(() => {
 			// message to show that the exercise has been compiled
 			vscode.window.showInformationMessage(`Exercice « ${exo} » compilé avec succès.`);
 			// open tab

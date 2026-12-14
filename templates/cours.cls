@@ -436,7 +436,13 @@
 %\makeatletter
 %\def\input@path{{./figures/}{./Figure/}{./Figures/}}
 %\makeatother
-\graphicspath{{./figure/}{./Figures/}{./figures/}{./image/}{./images/}{./graphics/}{./graphic/}{./pictures/}{./picture/}{../../Covers/}{../Covers/}}
+\graphicspath{
+  {./figure/}{./Figures/}{./figures/}{./image/}{./images/}
+  {./graphics/}{./graphic/}{./pictures/}{./picture/}
+  {../../Covers/}{../Covers/}
+  {/home/eb/CPGE/Cours/Covers/}
+  {/home/eb/qftrules.github.io/assets/CPGE/Cours/Covers/}
+}
 
 \RequirePackage{tikz} %% load tikz without tikz
 \usetikzlibrary{angles, quotes}

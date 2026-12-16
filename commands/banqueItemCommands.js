@@ -77,7 +77,7 @@ async function openAndFetchExercise(doc, exoenvi, programmeBalise) {
 }
 
 function registerBanqueItemCommands(context, options) {
-	const { exoenvi, explorerCommand, styPath, programmeBalise, extensionPath } = options;
+	const { exoenvi, explorerCommand, programmeBalise, extensionPath } = options;
 
 	// BANQUE EXERCICES commands
 	const copy = vscode.commands.registerCommand('banque.copy', function (document) {
@@ -226,8 +226,7 @@ function registerBanqueItemCommands(context, options) {
 			fs.unlinkSync(exerciceFormat);
 		}
 		// create the exercise latex file
-		const tdappliPath = path.join(styPath, 'TDappli.sty').replace(/\\/g, '/');
-		const template = `\\input{${tdappliPath}}\n\\Soluce\n\\begin{document}\n\\Source{${SourceFile}}\n\\Ex{${exo}}\n\\end{document}`;
+		const template = `\\input{TDappli.sty}\n\\Soluce\n\\begin{document}\n\\Source{${SourceFile}}\n\\Ex{${exo}}\n\\end{document}`;
 		fs.writeFileSync(exercice + '.tex', template);
 		// compile and open the exercise
 		vscode.commands.executeCommand('latex-workshop.build', { rootFile: `${exercice}.tex`, recipe: 'pdflatex' }).then(() => {
